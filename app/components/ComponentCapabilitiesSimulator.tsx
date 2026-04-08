@@ -91,6 +91,7 @@ export default function ComponentCapabilitiesSimulator() {
     splitButton: false,
     stepBar: false,
   });
+  const [stepTwoOptionsSubmitted, setStepTwoOptionsSubmitted] = useState(false);
 
   const progress = useMemo(() => (step + 1) / 3, [step]);
 
@@ -106,9 +107,9 @@ export default function ComponentCapabilitiesSimulator() {
 
   const canGoNext = useMemo(() => {
     if (step === 0) return stepOneAnswer !== null;
-    if (step === 1) return stepTwoAllCorrectNoWrong;
+    if (step === 1) return stepTwoOptionsSubmitted && stepTwoAllCorrectNoWrong;
     return false;
-  }, [step, stepOneAnswer, stepTwoAllCorrectNoWrong]);
+  }, [step, stepOneAnswer, stepTwoAllCorrectNoWrong, stepTwoOptionsSubmitted]);
 
   const onBack = () => {
     if (step === 0) return;
@@ -121,6 +122,7 @@ export default function ComponentCapabilitiesSimulator() {
   };
 
   const toggleStepTwoOption = (id: StepTwoOptionId) => {
+    setStepTwoOptionsSubmitted(false);
     setStepTwoSelected((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
@@ -408,15 +410,24 @@ export default function ComponentCapabilitiesSimulator() {
                     </label>
                   ))}
                 </div>
+                <div style={{ marginTop: 10 }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary focus"
+                    onClick={() => setStepTwoOptionsSubmitted(true)}
+                  >
+                    Submit answer
+                  </button>
+                </div>
 
-                {stepTwoAnswer !== null && emptySelection(stepTwoSelected) ? (
+                {stepTwoOptionsSubmitted && emptySelection(stepTwoSelected) ? (
                   <div style={{ ...feedbackErr, marginTop: 12 }}>
                     <span style={{ color: "#d41f1f", fontWeight: 600 }}>✗ </span>
                     Please select at least one option.
                   </div>
                 ) : null}
 
-                {stepTwoHasSelection ? (
+                {stepTwoOptionsSubmitted && stepTwoHasSelection ? (
                   <div style={{ marginTop: 12, fontSize: 13, lineHeight: 1.6 }}>
                     {stepTwoHasWrong ? (
                       <div style={{ ...feedbackErr, marginBottom: 12 }}>
